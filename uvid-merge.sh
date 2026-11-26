@@ -33,6 +33,8 @@ for incoming_file in "$INCOMING_DIR"/*_uvid.log; do
 
     if [ ! -f "$canonical_file" ]; then
         cp "$incoming_file" "$canonical_file"
+        # New file belongs to whoever owns the log dir (e.g. the bot's user), even when root runs the merge
+        chown --reference="$CANONICAL_DIR" "$canonical_file" 2>/dev/null || true
         continue
     fi
 
@@ -112,5 +114,8 @@ for incoming_file in "$INCOMING_DIR"/*_uvid.log; do
             }
         }
     ' "$incoming_file" "$canonical_file" > "$tmpfile"
+    # Keep the replaced file's owner and mode, so the bot can still append to it
+    chown --reference="$canonical_file" "$tmpfile" 2>/dev/null || true
+    chmod --reference="$canonical_file" "$tmpfile"
     mv "$tmpfile" "$canonical_file"
 done
