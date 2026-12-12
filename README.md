@@ -36,6 +36,12 @@ File:   2026_uvid.log
 ```
 Source and author are optional — press Enter to leave them blank.
 
+### Ideas (Ideje)
+```bash
+uvid -i "an idea"        # or --ideja; `uvid -i` alone asks for the text only
+```
+Writes `[…] an idea [ja] (Ideje)` to `ideje_MM-YYYY_uvid.log`, the same log the Telegram bot's built-in "Ideje" book writes to. `-a`/`-s` override the author and source.
+
 ### List recent entries
 ```bash
 uvid --list        # last 10 entries

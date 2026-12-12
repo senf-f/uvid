@@ -28,7 +28,7 @@ What makes two Entries the same across devices: timestamp + Device + position am
 _Avoid_: dedup key, ID
 
 **Stream**:
-A capture channel whose Entries are kept apart: the main stream (CLI and Telegram text), `voice`, and `ocr`.
+A capture channel whose Entries are kept apart: the main stream (CLI and Telegram text), `voice`, `ocr`, and `ideje` (ideas: `uvid -i`, or the Telegram bot's built-in "Ideje" book).
 _Avoid_: channel, type
 
 **Log file**:

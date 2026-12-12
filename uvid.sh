@@ -28,11 +28,13 @@ show_help() {
     echo "Usage:"
     echo "  uvid \"text entry\" [-s \"source\"] [-a \"author\"]"
     echo "  uvid              (interactive mode)"
+    echo "  uvid -i \"idea\"    (write to the Ideje log, like the bot's Ideje book)"
     echo ""
     echo "Arguments:"
     echo "  \"text entry\"      The text to log (required)"
     echo "  -s \"source\"       Source of the entry (optional)"
     echo "  -a \"author\"       Author of the entry (optional)"
+    echo "  -i, --ideja       Log to ideje_MM-YYYY_uvid.log as [ja] (Ideje); -a/-s override"
     echo ""
     echo "Flags:"
     echo "  --list [n]        Show last n entries from this month's log (default: 10)"
@@ -69,7 +71,8 @@ do_install() {
 # ---- Log store: owns file naming, ordering, and rewrites ----
 # Log file = [stream_]MM-YYYY_uvid.log; the main Stream has no prefix. See CONTEXT.md.
 
-current_log() { echo "$UVID_DIR/$(date +'%m-%Y')_uvid.log"; }
+# $1 = optional Stream name, e.g. "ideje"
+current_log() { echo "$UVID_DIR/${1:+${1}_}$(date +'%m-%Y')_uvid.log"; }
 
 # This month's Entries from every Stream, by timestamp. Returns 1 if the month has no Log file.
 current_entries() {
@@ -145,7 +148,7 @@ do_search() {
 
 log_entry() {
     local entry="$1"
-    local log_file=$(current_log)
+    local log_file=$(current_log "$2")
     echo "$entry" >> "$log_file"
     echo ""
     echo "Logged: $entry"
@@ -488,14 +491,27 @@ case $1 in
         exit 0 ;;
 esac
 
+# -i/--ideja: the Ideje Stream, same author/source as the bot's built-in Ideje book.
+stream=""
+rest=()
+for arg in "$@"; do
+    case $arg in
+        -i|--ideja) stream="ideje" ;;
+        *) rest+=("$arg") ;;
+    esac
+done
+set -- "${rest[@]}"
+
 if [[ "$#" -eq 0 ]]; then
     read -p "Text: " text_entry
     if [ -z "$text_entry" ]; then
         echo "Text entry is required."
         exit 1
     fi
-    read -p "Source [-]: " source_text
-    read -p "Author [.]: " author
+    if [ -z "$stream" ]; then
+        read -p "Source [-]: " source_text
+        read -p "Author [.]: " author
+    fi
 else
     while [[ "$#" -gt 0 ]]; do
         case $1 in
@@ -513,4 +529,9 @@ else
     fi
 fi
 
-log_entry "$(format_entry "$timestamp" "$text_entry" "$author" "$source_text" "$(get_device)")"
+if [ "$stream" = "ideje" ]; then
+    author="${author-ja}"
+    source_text="${source_text-Ideje}"
+fi
+
+log_entry "$(format_entry "$timestamp" "$text_entry" "$author" "$source_text" "$(get_device)")" "$stream"
