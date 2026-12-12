@@ -116,6 +116,29 @@ test_interactive_defaults() {
     assert_contains "$content" "(-)" "source defaults to -"
 }
 
+# ---- Ideje stream ----
+
+test_ideja_flag_writes_ideje_log() {
+    UVID_DEVICE=laptop bash "$UVID" -i "nova misao" > /dev/null
+    assert_equals "false" "$([ -f "$LOG_FILE" ] && echo true || echo false)" "main log untouched"
+    assert_contains "$(cat "ideje_$LOG_FILE")" "] nova misao [ja] (Ideje) {laptop}" "ideje entry like the bot's"
+}
+
+test_ideja_long_flag_after_text_and_overrides() {
+    bash "$UVID" "druga" -a "Ana" --ideja -s "Razgovor" > /dev/null
+    assert_contains "$(cat "ideje_$LOG_FILE")" "] druga [Ana] (Razgovor)" "-a/-s override the defaults"
+}
+
+test_ideja_interactive_asks_text_only() {
+    printf "upitna misao\n" | bash "$UVID" -i > /dev/null
+    assert_contains "$(cat "ideje_$LOG_FILE")" "] upitna misao [ja] (Ideje)" "interactive ideja"
+}
+
+test_ideja_shows_in_list() {
+    bash "$UVID" -i "vidljiva" > /dev/null
+    assert_contains "$(bash "$UVID" --list)" "vidljiva" "listed with the other streams"
+}
+
 # ---- List ----
 
 test_list_default_shows_all_when_under_ten() {
@@ -694,6 +717,10 @@ run_test test_replace_line_edits_and_deletes
 run_test test_list_merges_streams_by_timestamp
 run_test test_delete_from_ocr_stream
 run_test test_export_orders_across_years
+run_test test_ideja_flag_writes_ideje_log
+run_test test_ideja_long_flag_after_text_and_overrides
+run_test test_ideja_interactive_asks_text_only
+run_test test_ideja_shows_in_list
 if [ -n "$PS" ]; then
     run_test test_ps_args_survive_hop
     run_test test_ps_list_matches_bash
